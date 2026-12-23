@@ -3,9 +3,9 @@
 	<head>
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta name="description" content="Distribute pal souls evenly">
+		<meta name="description" content="Calculate anything about Pal souls">
 		<link rel="icon" type="image/x-icon" href="favicon.ico">
-		<title>Pal Soul Distributer</title>
+		<title>Pal Soul Tool</title>
 		<style>
 			@media screen and (width >= 768px) {
 				body {
@@ -18,7 +18,7 @@
 				background: linear-gradient(
 					 rgba(0, 0, 0, 0.7), 
 					 rgba(0, 0, 0, 0.7)
-				), url(assets/background.png) center/cover fixed;
+				), url(assets/background.webp) center/cover fixed;
 			 	
 			 	color: white;
 				font-size: 20px;
@@ -134,7 +134,7 @@
 		</style>
 	</head>
 	<body>
-		<h1>Redistribute Pal Souls</h1>
+		<h1>Pal Soul Tool</h1>
 		<nav>
 			<button id="distributor" class="active">Distributor</button>
 			<button id="calculator" >Calculator</button>
@@ -203,36 +203,32 @@
 	</body>
 	<script>
 		class Stat {
-			static required_souls = [10, 6, 6, 30];
+			static required_souls = [[1, 2, 3, 4], [1, 2, 3], [1, 2, 3], [1, 2, 2, 3, 3, 3, 4, 4, 4, 4]];
 			static soul_ratios = [1, 2, 4, 8];
-			static level_count = Stat.required_souls.length;
 
-			// input is an array of input of each souls from small to giant.
 			static calculateSoulsMinmax(souls) {
-				const level_count = Stat.required_souls.length;
-				const required_souls_in_small = Stat.required_souls.map((s, i) => s * Stat.soul_ratios[i]);
-				const required_small_soul = required_souls_in_small.reduce((a, b) => a + b);
+				const required_small_soul = Stat.required_souls.flat().reduce((a, b) => a + b);
 
-				let soul = souls
-					.map((s, i) => s * Stat.soul_ratios[i])
+				let soul = souls.map((s, i) => s * Stat.soul_ratios[i])
 					.reduce((a, b) => a + b);
 
 				let final_souls = [0, 0, 0, 0];
 				let level = 0;
-				let soul_in_level = 0;
+				let sublevel = 0;
 
 				while (soul > 0) {
-					if (soul < Stat.soul_ratios[level]) {
+					const required_soul = Stat.soul_ratios[level] * Stat.required_souls[level][sublevel];
+					if (soul < required_soul) {
 						level = 0
-						soul_in_level = 0;
+						sublevel = 0;
 					} else {
-						soul -= Stat.soul_ratios[level];
-						soul_in_level++;
-						final_souls[level]++;
+						soul -= required_soul;
+						final_souls[level] += Stat.required_souls[level][sublevel];
+						sublevel++;
 
-						if (soul_in_level > Stat.required_souls[level]) {
-							soul_in_level = 0;
-							level = (level + 1) % level_count;
+						if (sublevel >= Stat.required_souls[level].length) {
+							level = (level + 1) % Stat.required_souls.length;
+							sublevel = 0;
 						}
 					}
 				}
@@ -241,8 +237,9 @@
 			}
 
 			static maxedPalCount(souls) {
-				const pal_count = Math.floor(souls.at(-1) / Stat.required_souls.at(-1));
-				const remaining = souls.map((s, i) => s - pal_count * Stat.required_souls[i]);
+				const soul_at_levels = Stat.required_souls.map(s => s.reduce((a, b) => a + b));
+				const pal_count = Math.floor(souls.at(-1) / soul_at_levels.at(-1));
+				const remaining = souls.map((s, i) => s - pal_count * soul_at_levels[i]);
 
 				return {
 					count: pal_count,
@@ -251,23 +248,21 @@
 			}
 
 			static calculateSoulsEven(souls, n) {
-				const level_count = Stat.required_souls.length;
-
 				let soul = souls
 					.map((s, i) => s * Stat.soul_ratios[i])
 					.reduce((a, b) => a + b);
 
 				let level = 0;
-				let soul_in_level = 0;
+				let sublevel = 0;
 				const final_souls = [0, 0, 0, 0];
 
-				while (soul > n * Stat.soul_ratios[level]) {
-					soul -= n * Stat.soul_ratios[level];
-					soul_in_level++;
-					final_souls[level] += n;
+				while (level < Stat.required_souls.length && soul > n * Stat.soul_ratios[level] * Stat.required_souls[level][sublevel]) {
+					soul -= n * Stat.soul_ratios[level] * Stat.required_souls[level][sublevel];
+					final_souls[level] += n * Stat.required_souls[level][sublevel];
+					sublevel++;
 
-					if (soul_in_level > Stat.required_souls[level]) {
-						soul_in_level = 0;
+					if (sublevel >= Stat.required_souls[level].length) {
+						sublevel = 0;
 						level++;
 					}
 				}
@@ -326,7 +321,7 @@
 			}
 
 			static getMaxSouls(pal_count) {
-				return Stat.required_souls.map(s => s * pal_count);
+				return Stat.required_souls.map(s => pal_count * s.reduce((a, b) => a + b));
 			}
 		}
 
@@ -461,13 +456,15 @@
 				}
 
 				if (maxed_pal_count.count <= 0) {
-					div.innerHTML += "<p>Unfortuantely you do not have enough soul to max out any Pal.</p>";
+					div.innerHTML += "<p>Unfortuantely you do not have enough souls to max out any Pal.</p>";
 				} else {
-					div.innerHTML += `After redistribution you can max out ${maxed_pal_count.count} stats with ${palSoulsHtml(maxed_pal_count.remaining)} remaning for another ${inGameItemHTML("T_icon_buildup")}+${maxed_pal_count.remaining.reduce((a, b) => a + b)} upgrade. This means you can have:<br>
-						<br>
-						${Math.floor(maxed_pal_count.count / 3)} maxed out combat Pal (${inGameItemHTML("T_icon_buildup")}+20 Health, ${inGameItemHTML("T_icon_buildup")}+20 Attack, ${inGameItemHTML("T_icon_buildup")}+20 Defense)<br>
-						or<br>
-						${maxed_pal_count.count} maxed out worker Pal`;
+					div.innerHTML += `<p>After redistribution you can max out ${maxed_pal_count.count} stats with ${palSoulsHtml(maxed_pal_count.remaining)} remaning. This means you can have:</p>`;
+
+					if (maxed_pal_count.count >= 3) {
+						div.innerHTML += `${Math.floor(maxed_pal_count.count / 3)} maxed out combat Pal (${inGameItemHTML("T_icon_buildup")}+20 Health, ${inGameItemHTML("T_icon_buildup")}+20 Attack, ${inGameItemHTML("T_icon_buildup")}+20 Defense)<br>
+						or<br>`;
+					}
+					div.innerHTML += `${maxed_pal_count.count} maxed out worker Pal`;
 				}
 
 				instruction_div.append(div);
