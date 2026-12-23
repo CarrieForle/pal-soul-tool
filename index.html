@@ -22,6 +22,7 @@
 			 	
 			 	color: white;
 				font-size: 20px;
+				font-family: sans-serif, serif;
 			}
 
 			input {
@@ -137,6 +138,12 @@
 					padding: 0 4px;
 				}
 			}
+
+			/* chrome spinner */
+			input[type=number]::-webkit-inner-spin-button, 
+			input[type=number]::-webkit-outer-spin-button {
+				 opacity: 1;
+			}
 		</style>
 	</head>
 	<body>
@@ -159,7 +166,7 @@
 					<ingame-item data-id="giant-pal-soul" data-for="giant"></ingame-item>
 					<input type="number" id="giant" name="giant" value="0" min="0">
 					<button type="submit">Go</button>
-					<fieldset>
+					<fieldset style="margin: 10px 0;">
 						<legend>Mode</legend>
 						<div>
 							<input type="radio" id="minmax" name="mode" value="minmax" checked>
