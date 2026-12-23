@@ -1,0 +1,5 @@
+# Pal Soul Tool
+
+A simple website to calculate anything about Pal Souls. Check the website to see what it does.
+
+All images except the background are copyrighted by Pocketpair and Palworld.

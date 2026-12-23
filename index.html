@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="description" content="Distribute pal souls evenly">
+		<link rel="icon" type="image/x-icon" href="favicon.ico">
+		<title>Pal Soul Distributer</title>
+		<style>
+			@media screen and (width >= 768px) {
+				body {
+					margin: auto;
+					width: 768px;
+				}
+			}
+
+			html {
+				background: linear-gradient(
+					 rgba(0, 0, 0, 0.7), 
+					 rgba(0, 0, 0, 0.7)
+				), url(assets/background.png) center/cover fixed;
+			 	
+			 	color: white;
+				font-size: 20px;
+			}
+
+			input {
+				background-color: black;
+				color: white;
+				font-size: 1em;
+
+				&[type="number"] {
+					width: 4em;
+					text-align: center;
+
+					&[disabled] {
+						color: #8f8f8f;
+						background-color: #1f1f1f;
+						
+						&:hover {
+							cursor: not-allowed;
+						}
+					}
+				}
+
+				&[type="text"] {
+					background-color: black;
+					color: white;
+					min-width: 2em;
+					field-sizing: content;
+					
+					&:focus-visible {
+						outline: none;
+					}
+				}
+			}
+
+			h1 {
+				font-size: 1.5em;
+				text-align: center;
+				-webkit-text-stroke: 1px #5FE4ED4f;
+				text-shadow: #5Fe4ed 0 0 .5em;
+			}
+
+			button {
+				transition: background-color 150ms ease-in-out;
+			}
+
+			button[type="submit"] {
+				background-color: #0090ff;
+				color: white;
+				border: none;
+				font-size: 0.8em;
+				padding: 0.2em 1em;
+				transition: background-color 150ms ease-in-out;
+				
+				&:hover {
+					background-color: #0074CC;
+				}
+			}
+
+			nav > button {
+				background-color: transparent;
+				color: white;
+				font-size: 1em;
+				border: 2px solid #6f6f6f;
+				border-bottom: 0;
+				border-radius: 5px 5px 0 0;
+
+				&:hover {
+					background-color: #2f2f2fff;
+				}
+
+				&.active {
+					background-color: #6f6f6f;
+
+					&:hover {
+						background-color: #8f8f8f;
+					}
+				}
+			}
+
+			main {
+				border: #6f6f6f 2px solid;
+				border-radius: 0 5px 5px 5px;
+				padding: 5px;
+				min-height: 300px;
+
+				> section {
+					display: none;
+
+					&.active {
+						display: block;
+					}
+				}
+			}
+
+			.output {
+				display: none;
+				margin-top: 10px;
+
+				&.active {
+					display: block;
+				}
+
+				span {
+					display: inline-block;
+					border-bottom: 1px solid white;
+					text-align: center;
+					min-width: 3em;
+					padding: 0 4px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Redistribute Pal Souls</h1>
+		<nav>
+			<button id="distributor" class="active">Distributor</button>
+			<button id="calculator" >Calculator</button>
+		</nav>
+		<main>
+			<section data-for="distributor" class="active">
+				<p style="margin: 5px 0">Put the number of Pal souls you have:</p>
+
+				<form>
+					<ingame-item data-id="small-pal-soul" data-for="small"></ingame-item>
+					<input type="number" id="small" name="small" value="0" min="0">
+					<ingame-item data-id="medium-pal-soul" data-for="medium"></ingame-item>
+					<input type="number" id="medium" name="medium" value="0" min="0">
+					<ingame-item data-id="large-pal-soul" data-for="large"></ingame-item>
+					<input type="number" id="large" name="large" value="0" min="0">
+					<ingame-item data-id="giant-pal-soul" data-for="giant"></ingame-item>
+					<input type="number" id="giant" name="giant" value="0" min="0">
+					<button type="submit">Go</button>
+					<fieldset>
+						<legend>Mode</legend>
+						<div>
+							<input type="radio" id="minmax" name="mode" value="minmax" checked>
+							<label for="minmax" title="Maximizing all Pal souls into Pals (+20), as many Pal as possible">Minmax</label>
+							<br>
+							<input type="radio" id="even" name="mode" value="even" >
+							<label for="even" title="Evenly distribute Pal souls to a number of Pals. Everyone gets a cake">Distribute evenly for: </label>
+							<input type="number" id="even-mode-pal-count" name="even-mode-pal-count" value="5" min="2" style="width: 3em" disabled>
+							<span>Pals</span>
+						</div>
+					</fieldset>
+				</form>
+
+				<section class="output">
+					<ingame-item data-id="small-pal-soul"></ingame-item>
+					<span data-output="small">-</span>
+					<ingame-item data-id="medium-pal-soul"></ingame-item>
+					<span data-output="medium">-</span>
+					<ingame-item data-id="large-pal-soul"></ingame-item>
+					<span data-output="large">-</span>
+					<ingame-item data-id="giant-pal-soul"></ingame-item>
+					<span data-output="giant">-</span>
+					<div id="instruction"></div>
+				</section>
+			</section>
+
+			<section data-for="calculator">
+				<form>
+					<label for="pal">Pals to max out: </label>
+					<input type="number" id="pal" name="pal" value="1" min="1">
+					<span>Pals</span>
+					<button type="submit">Go</button>
+				</form>
+
+				<section class="output">
+					<ingame-item data-id="small-pal-soul"></ingame-item>
+					<span data-output="small">-</span>
+					<ingame-item data-id="medium-pal-soul"></ingame-item>
+					<span data-output="medium">-</span>
+					<ingame-item data-id="large-pal-soul"></ingame-item>
+					<span data-output="large">-</span>
+					<ingame-item data-id="giant-pal-soul"></ingame-item>
+					<span data-output="giant">-</span>
+				<section>
+			</section>
+		</main>
+	</body>
+	<script>
+		class Stat {
+			static required_souls = [10, 6, 6, 30];
+			static soul_ratios = [1, 2, 4, 8];
+			static level_count = Stat.required_souls.length;
+
+			// input is an array of input of each souls from small to giant.
+			static calculateSoulsMinmax(souls) {
+				const level_count = Stat.required_souls.length;
+				const required_souls_in_small = Stat.required_souls.map((s, i) => s * Stat.soul_ratios[i]);
+				const required_small_soul = required_souls_in_small.reduce((a, b) => a + b);
+
+				let soul = souls
+					.map((s, i) => s * Stat.soul_ratios[i])
+					.reduce((a, b) => a + b);
+
+				let final_souls = [0, 0, 0, 0];
+				let level = 0;
+				let soul_in_level = 0;
+
+				while (soul > 0) {
+					if (soul < Stat.soul_ratios[level]) {
+						level = 0
+						soul_in_level = 0;
+					} else {
+						soul -= Stat.soul_ratios[level];
+						soul_in_level++;
+						final_souls[level]++;
+
+						if (soul_in_level > Stat.required_souls[level]) {
+							soul_in_level = 0;
+							level = (level + 1) % level_count;
+						}
+					}
+				}
+
+				return final_souls;
+			}
+
+			static maxedPalCount(souls) {
+				const pal_count = Math.floor(souls.at(-1) / Stat.required_souls.at(-1));
+				const remaining = souls.map((s, i) => s - pal_count * Stat.required_souls[i]);
+
+				return {
+					count: pal_count,
+					remaining: remaining,
+				};
+			}
+
+			static calculateSoulsEven(souls, n) {
+				const level_count = Stat.required_souls.length;
+
+				let soul = souls
+					.map((s, i) => s * Stat.soul_ratios[i])
+					.reduce((a, b) => a + b);
+
+				let level = 0;
+				let soul_in_level = 0;
+				const final_souls = [0, 0, 0, 0];
+
+				while (soul > n * Stat.soul_ratios[level]) {
+					soul -= n * Stat.soul_ratios[level];
+					soul_in_level++;
+					final_souls[level] += n;
+
+					if (soul_in_level > Stat.required_souls[level]) {
+						soul_in_level = 0;
+						level++;
+					}
+				}
+
+				final_souls[0] += soul;
+
+				return final_souls;
+			}
+
+			static findMoves(input, output) {
+				const delta = output.map((v, i) => v - input[i]);
+				const q = [delta[0] / 2, 0, 0];
+				q[1] = (delta[1] + q[0]) / 2;
+				q[2] = (delta[2] + q[1]) / 2;
+
+				const moves = q.map((s, i) => {
+					if (s == 0) return null;
+
+					return {
+						direction: s > 0 ? [i + 1, i] : [i, i + 1],
+						factor: Math.abs(s)
+					};
+				}).filter(Boolean);
+
+				function permutations(arr) {
+					if (arr.length <= 1) return [arr];
+
+					return arr.flatMap((item, i) =>
+						permutations([
+							...arr.slice(0, i),
+							...arr.slice(i + 1)
+						]).map(rest => [item, ...rest])
+					);
+				}
+
+				for (const order of permutations(moves)) {
+					const current = [...input];
+					let valid = true;
+
+					for (const move of order) {
+						const [from, to] = move.direction;
+
+						current[from] -= move.factor;
+						current[to] += move.factor * 2;
+
+						if (current[from] < 0) {
+							valid = false;
+							break;
+						}
+					}
+
+					if (valid) {
+						return order;
+					}
+				}
+			}
+
+			static getMaxSouls(pal_count) {
+				return Stat.required_souls.map(s => s * pal_count);
+			}
+		}
+
+		class IngameItem extends HTMLElement {
+			constructor() {
+				super();
+			}
+
+			static items = new Map([
+				[ "small-pal-soul", { name: "Small Pal Soul", href: "assets/small-pal-soul.webp" } ],
+				[ "medium-pal-soul", { name: "Medium Pal Soul", href: "assets/medium-pal-soul.webp" } ],
+				[ "large-pal-soul", { name: "Large Pal Soul", href: "assets/large-pal-soul.webp" } ],
+				[ "giant-pal-soul", { name: "Giant Pal Soul", href: "assets/giant-pal-soul.webp" } ],
+				[ "T_icon_buildup", { href: "assets/T_icon_buildup.png" } ],
+			]);
+
+			connectedCallback() {
+				const shadow = this.attachShadow({ mode: "open" });
+				let elem;
+
+				const item = IngameItem.items.get(this.dataset.id);
+				if (this.dataset.for) {
+					elem = document.createElement("label");
+					elem.setAttribute("for", this.dataset.for);
+				} else {
+					elem = document.createElement("span");
+				}
+
+				const img = document.createElement("img");
+				img.src = item.href;
+				img.style.width = "1em";
+				img.style.height = "1em";
+				img.style.verticalAlign = "middle";
+				img.style.display = "relative";
+				img.style.transform = "scale(1.4, 1.4)";
+
+				if (item.name && item.name !== "") {
+					elem.title = item.name;
+					img.alt = item.name;
+				}
+
+				elem.appendChild(img);
+				shadow.appendChild(elem);
+			}
+		}
+
+		window.customElements.define("ingame-item", IngameItem);
+
+		const tabs = document.querySelectorAll("nav > button");
+		const sections = new Map(document.querySelectorAll("main > section").values()
+			.map(s => [s.dataset.for, s]));
+
+		tabs.forEach(tab => tab.addEventListener("click", e => {
+			tabs.forEach(t => t.classList.remove("active"));
+			e.target.classList.add("active");
+			
+			sections.forEach(t => t.classList.remove("active"));
+			sections.get(e.target.id).classList.add("active");
+		}));
+
+		sections.get('distributor').querySelector("form").addEventListener("submit", e => {
+			function palSoulsHtml(souls) {
+				return souls.map((s, i) => `${s} ${inGameItemHTML(ids[i])}`).join(' / ');
+			}
+
+			function inGameItemHTML(id) {
+				return `<ingame-item data-id="${id}"></ingame-item>`;
+			}
+
+			e.preventDefault();
+
+			const instruction_div = document.getElementById("instruction");
+			const section = sections.get('distributor');
+			const output = section.querySelector(".output");
+			const ids = ["small-pal-soul", "medium-pal-soul", "large-pal-soul", "giant-pal-soul"];
+
+			const form_data = new FormData(e.target);
+			const souls = [
+				form_data.get("small"),
+				form_data.get("medium"),
+				form_data.get("large"),
+				form_data.get("giant"),
+			].map(Number);
+
+			let souls_dist = [];
+			if (form_data.get("mode") === "minmax") {
+				souls_dist = Stat.calculateSoulsMinmax(souls);
+			} else {
+				souls_dist = Stat.calculateSoulsEven(souls, Number(form_data.get("even-mode-pal-count")));
+			}
+
+			output.querySelector("[data-output='small']").textContent = souls_dist[0];
+			output.querySelector("[data-output='medium']").textContent = souls_dist[1];
+			output.querySelector("[data-output='large']").textContent = souls_dist[2];
+			output.querySelector("[data-output='giant']").textContent = souls_dist[3];
+
+			instruction_div.innerHTML = "";
+			const ol = document.createElement("ol");
+			const moves = Stat.findMoves(souls, souls_dist)
+
+			for (const move of moves) {
+				const [from, to] = move.direction;
+				let from_amount = 0;
+				let to_amount = 0;
+
+				if (from > to) {
+					from_amount = move.factor;
+					to_amount = move.factor * 2;
+				} else {
+					from_amount = move.factor * 2;
+					to_amount = move.factor;
+				}
+
+				const li = document.createElement("li");
+				souls[from] -= from_amount;
+				souls[to] += to_amount;
+				li.innerHTML = `Convert ${from_amount} ${inGameItemHTML(ids[from])} to 
+					${to_amount} ${inGameItemHTML(ids[to])}
+					(${palSoulsHtml(souls)})`;
+
+				ol.appendChild(li);
+			}
+
+			instruction_div.appendChild(ol);
+
+			if ((form_data.get("mode") === "minmax")) {
+				const div = document.createElement("div");
+				const maxed_pal_count = Stat.maxedPalCount(souls);
+
+				if (moves.length == 0) {
+					div.innerHTML = "<p>The Pal souls are already perfectly distributed. You don't have to do anything.</p>";
+				}
+
+				if (maxed_pal_count.count <= 0) {
+					div.innerHTML += "<p>Unfortuantely you do not have enough soul to max out any Pal.</p>";
+				} else {
+					div.innerHTML += `After redistribution you can max out ${maxed_pal_count.count} stats with ${palSoulsHtml(maxed_pal_count.remaining)} remaning for another ${inGameItemHTML("T_icon_buildup")}+${maxed_pal_count.remaining.reduce((a, b) => a + b)} upgrade. This means you can have:<br>
+						<br>
+						${Math.floor(maxed_pal_count.count / 3)} maxed out combat Pal (${inGameItemHTML("T_icon_buildup")}+20 Health, ${inGameItemHTML("T_icon_buildup")}+20 Attack, ${inGameItemHTML("T_icon_buildup")}+20 Defense)<br>
+						or<br>
+						${maxed_pal_count.count} maxed out worker Pal`;
+				}
+
+				instruction_div.append(div);
+			}
+			
+			output.classList.add("active");
+		});
+
+		const radios = document.querySelectorAll("input[type='radio'][name='mode']");
+		radios.forEach(r => r.addEventListener("change", e => {
+			const inp = document.getElementById("even-mode-pal-count")
+			inp.disabled = e.target.id !== "even";
+			inp.required = !inp.disabled;
+		}));
+
+		sections.get('calculator').querySelector("form").addEventListener("submit", e => {
+			e.preventDefault();
+			const section = sections.get('calculator');
+			const output = section.querySelector(".output");
+
+			const form_data = new FormData(e.target);
+			const souls = Stat.getMaxSouls(Number(form_data.get("pal")));
+
+			output.querySelector("[data-output='small']").textContent = souls[0];
+			output.querySelector("[data-output='medium']").textContent = souls[1];
+			output.querySelector("[data-output='large']").textContent = souls[2];
+			output.querySelector("[data-output='giant']").textContent = souls[3];
+
+			output.classList.add("active");
+		});
+	</script>
+</html>
