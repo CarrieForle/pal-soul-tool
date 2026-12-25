@@ -122,15 +122,21 @@
 				text-align: center;
 			}
 
+			/* chrome spinner */
+			input[type=number]::-webkit-inner-spin-button, 
+			input[type=number]::-webkit-outer-spin-button {
+				 opacity: 1;
+			}
+
 			.output {
-				display: none;
+				visibility: hidden;
 				margin-top: 10px;
 
 				&.active {
-					display: block;
+					visibility: visible;
 				}
 
-				span {
+				[data-output]{
 					display: inline-block;
 					border-bottom: 1px solid white;
 					text-align: center;
@@ -139,10 +145,13 @@
 				}
 			}
 
-			/* chrome spinner */
-			input[type=number]::-webkit-inner-spin-button, 
-			input[type=number]::-webkit-outer-spin-button {
-				 opacity: 1;
+			@media screen and (width < 578px) {
+				.sm-flex {
+					display: flex;
+					flex-direction: column;
+					gap: 5px;
+					align-items: flex-start;
+				}
 			}
 		</style>
 	</head>
@@ -157,15 +166,25 @@
 				<p style="margin: 5px 0">Put the number of Pal souls you have:</p>
 
 				<form>
-					<ingame-item data-id="small-pal-soul" data-for="small"></ingame-item>
-					<input type="number" id="small" name="small" value="0" min="0">
-					<ingame-item data-id="medium-pal-soul" data-for="medium"></ingame-item>
-					<input type="number" id="medium" name="medium" value="0" min="0">
-					<ingame-item data-id="large-pal-soul" data-for="large"></ingame-item>
-					<input type="number" id="large" name="large" value="0" min="0">
-					<ingame-item data-id="giant-pal-soul" data-for="giant"></ingame-item>
-					<input type="number" id="giant" name="giant" value="0" min="0">
-					<button type="submit">Go</button>
+					<div class="sm-flex">
+						<span>
+							<ingame-item data-id="small-pal-soul" data-for="small"></ingame-item>
+							<input type="number" id="small" name="small" value="0" min="0">
+						</span>
+						<span>
+							<ingame-item data-id="medium-pal-soul" data-for="medium"></ingame-item>
+							<input type="number" id="medium" name="medium" value="0" min="0">
+						</span>
+						<span>
+							<ingame-item data-id="large-pal-soul" data-for="large"></ingame-item>
+							<input type="number" id="large" name="large" value="0" min="0">
+						</span>
+						<span>
+							<ingame-item data-id="giant-pal-soul" data-for="giant"></ingame-item>
+							<input type="number" id="giant" name="giant" value="0" min="0">
+						</span>
+						<button type="submit">Go</button>
+					</div>
 					<fieldset style="margin: 10px 0;">
 						<legend>Mode</legend>
 						<div>
@@ -180,17 +199,25 @@
 					</fieldset>
 				</form>
 
-				<section class="output">
-					<ingame-item data-id="small-pal-soul"></ingame-item>
-					<span data-output="small">-</span>
-					<ingame-item data-id="medium-pal-soul"></ingame-item>
-					<span data-output="medium">-</span>
-					<ingame-item data-id="large-pal-soul"></ingame-item>
-					<span data-output="large">-</span>
-					<ingame-item data-id="giant-pal-soul"></ingame-item>
-					<span data-output="giant">-</span>
-					<div id="instruction"></div>
+				<section class="output sm-flex">
+					<span>
+						<ingame-item data-id="small-pal-soul"></ingame-item>
+						<span data-output="small">-</span>
+					</span>
+					<span>
+						<ingame-item data-id="medium-pal-soul"></ingame-item>
+						<span data-output="medium">-</span>
+					</span>
+					<span>
+						<ingame-item data-id="large-pal-soul"></ingame-item>
+						<span data-output="large">-</span>
+					</span>
+					<span>
+						<ingame-item data-id="giant-pal-soul"></ingame-item>
+						<span data-output="giant">-</span>
+					</span>
 				</section>
+				<div id="instruction"></div>
 			</section>
 
 			<section data-for="calculator">
@@ -201,15 +228,23 @@
 					<button type="submit">Go</button>
 				</form>
 
-				<section class="output">
-					<ingame-item data-id="small-pal-soul"></ingame-item>
-					<span data-output="small">-</span>
-					<ingame-item data-id="medium-pal-soul"></ingame-item>
-					<span data-output="medium">-</span>
-					<ingame-item data-id="large-pal-soul"></ingame-item>
-					<span data-output="large">-</span>
-					<ingame-item data-id="giant-pal-soul"></ingame-item>
-					<span data-output="giant">-</span>
+				<section class="output sm-flex">
+					<span>
+						<ingame-item data-id="small-pal-soul"></ingame-item>
+						<span data-output="small">-</span>
+					</span>
+					<span>
+						<ingame-item data-id="medium-pal-soul"></ingame-item>
+						<span data-output="medium">-</span>
+					</span>
+					<span>
+						<ingame-item data-id="large-pal-soul"></ingame-item>
+						<span data-output="large">-</span>
+					</span>
+					<span>
+						<ingame-item data-id="giant-pal-soul"></ingame-item>
+						<span data-output="giant">-</span>
+					</span>
 				<section>
 			</section>
 		</main>
